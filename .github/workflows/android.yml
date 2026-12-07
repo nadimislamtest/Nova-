@@ -44,6 +44,27 @@ jobs:
               '!System.getenv("NOVA_KEYSTORE").isNullOrBlank()'
           )
           p.write_text(s)
+
+          # Fix missing Compose imports and BoxWithConstraints receiver scope.
+          p = Path("app/src/main/kotlin/com/novaglass/launcher/Features.kt")
+          s = p.read_text()
+          if "import androidx.compose.foundation.interaction.MutableInteractionSource" not in s:
+              s = s.replace("import androidx.compose.foundation.*", "import androidx.compose.foundation.*\\nimport androidx.compose.foundation.interaction.MutableInteractionSource", 1)
+          p.write_text(s)
+
+          p = Path("app/src/main/kotlin/com/novaglass/launcher/Screens.kt")
+          s = p.read_text()
+          if "import androidx.compose.animation.core.tween" not in s:
+              s = s.replace("import androidx.compose.animation.*", "import androidx.compose.animation.*\\nimport androidx.compose.animation.core.tween", 1)
+          s = s.replace(
+              '        val banner = if (isDefault) 0.dp else 56.dp\\n',
+              '        val banner = if (isDefault) 0.dp else 56.dp\\n        val cw = maxWidth / s.cols\\n        val ch = (maxHeight - banner) / s.rows\\n', 1
+          )
+          s = s.replace(
+              '                val cw = maxWidth / s.cols; val ch = (maxHeight - banner) / s.rows\\n',
+              '', 1
+          )
+          p.write_text(s)
           PY
 
       - name: Set up JDK 17
