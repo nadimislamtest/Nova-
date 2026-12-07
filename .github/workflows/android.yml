@@ -70,7 +70,7 @@ jobs:
           p = Path("app/src/main/kotlin/com/novaglass/launcher/Screens.kt")
           s = p.read_text()
           old_banner = "        val banner = if (isDefault) 0.dp else 56.dp"
-          new_banner = "        val gridWidth = maxWidth\\n        val gridHeight = maxHeight\\n" + old_banner
+          new_banner = "        val gridWidth = maxWidth" + chr(10) + "        val gridHeight = maxHeight" + chr(10) + old_banner
           if "val gridWidth = maxWidth" not in s:
               if old_banner not in s:
                   raise SystemExit("Expected HomePage banner anchor not found")
