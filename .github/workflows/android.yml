@@ -30,6 +30,21 @@ jobs:
           cp -a "$RUNNER_TEMP/novaglass-source/." .
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
+          # Treat unset/empty signing secrets as unsigned debug-key builds.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace(
+              'System.getenv("NOVA_KEYSTORE")?.let { storeFile = file(it);',
+              'System.getenv("NOVA_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { storeFile = file(it);'
+          )
+          s = s.replace(
+              'System.getenv("NOVA_KEYSTORE") != null',
+              '!System.getenv("NOVA_KEYSTORE").isNullOrBlank()'
+          )
+          p.write_text(s)
+          PY
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
